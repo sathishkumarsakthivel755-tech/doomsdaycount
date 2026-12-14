@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doomsday Countdown</title>
+<style>
+  /* Original fan-page design: a dark, cinematic "signal" theme. No studio logos, stills or characters from any film are used. */
+  :root{--void:#07080c;--ember:#3ddc6b;--green:#3ddc6b;--ice:#7fd8ff;--bone:#eee8dc;--dim:#8b8a94;--line:#23252f;--panel:#0e1016}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--void);color:var(--bone);font-family:"Barlow Condensed",system-ui,sans-serif;line-height:1.5;
+    padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:48px;
+    background-image:radial-gradient(circle at 80% -10%,rgba(61,220,107,.18),transparent 45%),radial-gradient(circle at 0% 110%,rgba(127,216,255,.1),transparent 40%)}
+  a{color:var(--ice)}
+  .wrap{max-width:980px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid var(--line)}
+  .tag{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+  nav a{color:var(--bone);text-decoration:none;margin-left:14px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:14px}
+  .hero{padding:56px 0 36px;text-align:left}
+  .hero h1{margin:0;font-size:clamp(48px,11vw,116px);line-height:.9;letter-spacing:-.01em;text-transform:uppercase;font-weight:800}
+  .hero h1 span{color:var(--ember)}
+  .hero p{color:var(--dim);max-width:56ch;font-size:18px;margin:14px 0 0}
+  .count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:28px 0 8px}
+  .count div{border:1px solid var(--line);background:var(--panel);padding:14px 10px;text-align:center}
+  .count b{display:block;font-size:clamp(28px,6vw,48px);font-variant-numeric:tabular-nums;color:var(--ice);line-height:1}
+  .count small{text-transform:uppercase;letter-spacing:.14em;color:var(--dim);font-size:12px}
+  .note{color:var(--dim);font-size:13px;margin:6px 0 0}
+  h2{font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--ember);margin:48px 0 14px}
+  .roster{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+  @media (min-width:680px){ .roster{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;background:var(--panel);border:1px solid var(--line);padding:14px;min-width:0}
+  .card svg{width:96px;height:120px;display:block;background:#15171f;border:1px solid var(--line)}
+  .card h3{margin:0;font-size:24px;text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
+  .role{color:var(--ember);font-weight:700;text-transform:uppercase;font-size:14px;letter-spacing:.06em}
+  .status{display:inline-block;margin-top:6px;border:1px solid var(--line);padding:2px 8px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--ice)}
+  .card p{margin:8px 0 0;color:var(--dim);font-size:16px}
+  .teaser{border-left:3px solid var(--ember);padding:14px 18px;background:var(--panel);margin-top:12px}
+  .teaser p{margin:0;color:var(--bone)}
+  .fan{margin-top:48px;border-top:1px solid var(--line);padding-top:18px;color:var(--dim);font-size:13px;max-width:80ch}
+  .btn{display:inline-block;margin-top:18px;background:var(--ember);color:#150a05;font-weight:800;text-transform:uppercase;letter-spacing:.08em;padding:12px 20px;text-decoration:none;border:0;cursor:pointer;font-size:15px}
+  .btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+  .vote{display:grid;gap:8px;margin-top:10px}
+  .vote button{background:transparent;color:var(--bone);border:1px solid var(--line);padding:12px;text-align:left;cursor:pointer;font:inherit;font-size:16px}
+  .vote button[aria-pressed="true"]{border-color:var(--ember);background:#0d1f14}
+  .bar{height:6px;background:var(--line);margin-top:4px;position:relative}
+  .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ice)}
+  @media (prefers-reduced-motion:no-preference){ .hero h1{animation:rise .8s ease-out both} @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="tag">Fan page · Unofficial</div>
+  <nav aria-label="Sections"><a href="#countdown">Countdown</a><a href="#roster">Roster</a><a href="#vote">Vote</a></nav>
+</header>
+
+<section class="hero">
+  <h1>Doomsday <span>Countdown</span></h1>
+  <p>A fan-made countdown and character guide. Pick your favourite, track the days, and share your take with other fans.</p>
+</section>
+
+<section id="countdown" aria-labelledby="cd">
+  <h2 id="cd">Time left</h2>
+  <div class="count" role="timer" aria-live="off">
+    <div><b id="d">--</b><small>Days</small></div>
+    <div><b id="h">--</b><small>Hours</small></div>
+    <div><b id="m">--</b><small>Minutes</small></div>
+    <div><b id="s">--</b><small>Seconds</small></div>
+  </div>
+  <p class="note" id="target-note"></p>
+</section>
+
+<section id="assemble" aria-labelledby="as">
+  <h2 id="as">Assemble</h2>
+  <div class="teaser" style="border-left-color:var(--green);margin-top:0">
+    <svg viewBox="0 0 640 220" role="img" aria-label="Original green silhouette of a team of five fictional heroes against a skyline" style="width:100%;height:auto;display:block">
+      <defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3ddc6b" stop-opacity=".35"/><stop offset="1" stop-color="#3ddc6b" stop-opacity="0"/></linearGradient></defs>
+      <rect width="640" height="220" fill="#07080c"/>
+      <rect width="640" height="220" fill="url(#g1)"/>
+      <g fill="#0b1a12" stroke="#3ddc6b" stroke-opacity=".4">
+        <rect x="20" y="120" width="40" height="100"/><rect x="66" y="90" width="34" height="130"/><rect x="108" y="140" width="50" height="80"/>
+        <rect x="520" y="110" width="44" height="110"/><rect x="570" y="80" width="30" height="140"/><rect x="606" y="130" width="40" height="90"/>
+      </g>
+      <g fill="#3ddc6b">
+        <circle cx="180" cy="110" r="13"/><path d="M160 210 Q180 140 200 210Z" opacity=".9"/>
+        <circle cx="250" cy="96" r="13"/><path d="M230 210 Q250 128 270 210Z" opacity=".9"/>
+        <circle cx="320" cy="88" r="15"/><path d="M296 210 Q320 118 344 210Z"/>
+        <circle cx="390" cy="96" r="13"/><path d="M370 210 Q390 128 410 210Z" opacity=".9"/>
+        <circle cx="460" cy="110" r="13"/><path d="M440 210 Q460 140 480 210Z" opacity=".9"/>
+      </g>
+      <circle cx="320" cy="88" r="4" fill="#07080c"/>
+    </svg>
+    <p style="margin-top:10px;color:var(--dim);font-size:14px">An original group of fictional figures, drawn for this page. No studio art is used.</p>
+  </div>
+</section>
+
+<section id="roster" aria-labelledby="ro">
+  <h2 id="ro">Roster (original fan characters)</h2>
+  <div class="roster">
+    <article class="card">
+      <svg viewBox="0 0 96 120" aria-hidden="true"><rect width="96" height="120" fill="#15171f"/><circle cx="48" cy="44" r="22" fill="#ff5a1f"/><path d="M20 120 Q48 62 76 120Z" fill="#ff5a1f" opacity=".7"/><rect x="34" y="34" width="28" height="6" fill="#07080c"/></svg>
+      <div>
+        <h3>Ash Varro</h3>
+        <div class="role">Role: Vanguard, field leader</div>
+        <span class="status">Status: Active</span>
+        <p>Plans the missions and keeps the team together when things go wrong.</p>
+      </div>
+    </article>
+    <article class="card">
+      <svg viewBox="0 0 96 120" aria-hidden="true"><rect width="96" height="120" fill="#15171f"/><circle cx="48" cy="44" r="22" fill="#7fd8ff"/><path d="M20 120 Q48 62 76 120Z" fill="#7fd8ff" opacity=".6"/><circle cx="48" cy="44" r="5" fill="#07080c"/></svg>
+      <div>
+        <h3>Nyx Kade</h3>
+        <div class="role">Role: Signal analyst</div>
+        <span class="status">Status: Unknown</span>
+        <p>Reads the warnings no one else can see. Trusts data more than promises.</p>
+      </div>
+    </article>
+    <article class="card">
+      <svg viewBox="0 0 96 120" aria-hidden="true"><rect width="96" height="120" fill="#15171f"/><path d="M48 22 L70 60 L48 100 L26 60Z" fill="#eee8dc" opacity=".85"/><circle cx="48" cy="60" r="7" fill="#ff5a1f"/></svg>
+      <div>
+        <h3>Iria Sol</h3>
+        <div class="role">Role: Engineer, gear and tech</div>
+        <span class="status">Status: Active</span>
+        <p>Builds the tools that keep everyone alive. Always has a spare plan.</p>
+      </div>
+    </article>
+    <article class="card">
+      <svg viewBox="0 0 96 120" aria-hidden="true"><rect width="96" height="120" fill="#15171f"/><path d="M14 110 L48 14 L82 110Z" fill="#07080c" stroke="#ff5a1f" stroke-width="3"/><circle cx="48" cy="72" r="8" fill="#ff5a1f"/></svg>
+      <div>
+        <h3>The Hollow Crown</h3>
+        <div class="role">Role: Antagonist (fictional)</div>
+        <span class="status">Status: Rising</span>
+        <p>An original threat that grows stronger with every broken alliance.</p>
+      </div>
+    </article>
+  </div>
+  <div class="teaser"><p>Character details here are original fan content, not official studio material. Add your own bios and images in the code.</p></div>
+</section>
+
+<section id="vote" aria-labelledby="vt">
+  <h2 id="vt">Who will you back?</h2>
+  <p class="note">One vote per visitor, saved on this device only.</p>
+  <div class="vote" id="votes"></div>
+</section>
+
+<p class="fan">Fan-made, not affiliated with, endorsed by, or sponsored by any film studio or rights holder. Characters shown here are original. Trademarks belong to their owners. If you add official names, logos or images, check that you have permission to use them.</p>
+
+</div>
+
+<script>
+/* Set the date you want to count down to. Replace with the official release date for your target event. */
+const TARGET = new Date("2026-12-18T00:00:00+05:30");
+const TARGET_LABEL = "Countdown target: 18 December 2026, 00:00 IST (edit in code if the date changes)";
+document.getElementById("target-note").textContent = TARGET_LABEL;
+
+function tick(){
+  const diff = TARGET - new Date();
+  const el = id => document.getElementById(id);
+  if(diff <= 0){ ["d","h","m","s"].forEach(k=>el(k).textContent="0"); el("target-note").textContent="The countdown has ended."; clearInterval(timer); return; }
+  const d=Math.floor(diff/864e5), h=Math.floor(diff%864e5/36e5), m=Math.floor(diff%36e5/6e4), s=Math.floor(diff%6e4/1e3);
+  el("d").textContent=d; el("h").textContent=String(h).padStart(2,"0"); el("m").textContent=String(m).padStart(2,"0"); el("s").textContent=String(s).padStart(2,"0");
+}
+const timer = setInterval(tick,1000); tick();
+
+/* Local vote, saved per device */
+const OPTS = ["Ash Varro","Nyx Kade","Iria Sol","The Hollow Crown"];
+let chosen = localStorage.getItem("doom-vote");
+let tally = JSON.parse(localStorage.getItem("doom-tally") || "{}");
+function drawVotes(){
+  const total = Object.values(tally).reduce((a,b)=>a+b,0) || 0;
+  document.getElementById("votes").innerHTML = OPTS.map(o=>{
+    const n = tally[o]||0, pct = total ? Math.round(n/total*100) : 0;
+    return `<div><button data-o="${o}" aria-pressed="${chosen===o}" ${chosen?"disabled":""}>${o}${chosen&&total?` · ${pct}%`:""}</button><div class="bar"><i style="width:${chosen?pct:0}%"></i></div></div>`;
+  }).join("");
+}
+document.getElementById("votes").addEventListener("click",e=>{
+  const o=e.target.dataset.o; if(!o||chosen) return;
+  chosen=o; localStorage.setItem("doom-vote",o);
+  tally[o]=(tally[o]||0)+1; localStorage.setItem("doom-tally",JSON.stringify(tally));
+  drawVotes();
+});
+drawVotes();
+</script>
+</body>
+</html>
